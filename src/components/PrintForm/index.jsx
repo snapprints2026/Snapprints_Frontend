@@ -24,7 +24,7 @@ function getCurrentStep(jobId, otp) {
 
 export default function PrintForm() {
   const {
-    uploadToken,
+    machineId,
     machineStatus,
     error: machineError,
     isLocked,
@@ -56,7 +56,7 @@ export default function PrintForm() {
     jobError,
     jobSuccess,
     resetJob,
-  } = usePrintJob({ uploadToken, machineStatus });
+  } = usePrintJob({ machineId, machineStatus });
 
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -108,7 +108,7 @@ export default function PrintForm() {
   },  [currentStep, file, uploading, uploadProgress, isLocked, handleUploadJob, startPayment, paying, summary, printerOffline]);
 
   // ── No machine= param ──────────────────────────────────────────────────
-  if (!uploadToken  && machineError) {
+  if (!machineId && machineError) {
     return (
       <div className="pf-page">
         <div className="pf-header">
@@ -122,10 +122,10 @@ export default function PrintForm() {
           <div className="pf-body" style={{ textAlign: "center", padding: "32px 20px" }}>
             <div style={{ fontSize: 44, marginBottom: 14 }}>🔗</div>
             <h2 style={{ fontSize: 15, fontWeight: 700, marginBottom: 10, color: "var(--ink)" }}>
-              Scan the printer's QR code
+              Machine ID missing
             </h2>
             <p style={{ fontSize: 12, color: "var(--ink-2)", marginBottom: 16, lineHeight: 1.7, fontFamily: "'JetBrains Mono', monospace" }}>
-              {machineError}
+              Open this page with a machine ID in the URL:
             </p>
             <div style={{
               background: "var(--surface-2)",
@@ -138,7 +138,7 @@ export default function PrintForm() {
                 Example
               </p>
               <code style={{ fontSize: 11, color: "var(--lime)", wordBreak: "break-all", fontFamily: "'JetBrains Mono', monospace" }}>
-                https://snapprints.in/?machine=MH_001
+                https://snapprints.in/?machine=MACHINE_001
               </code>
             </div>
             <p style={{ fontSize: 10, color: "var(--ink-3)", marginTop: 14, fontFamily: "'JetBrains Mono', monospace" }}>
@@ -202,11 +202,11 @@ export default function PrintForm() {
             {/* BODY */}
             <div className="pf-body">
 
-              {(machineError && uploadToken ) ? (
+              {(machineError && machineId) ? (
                 <div className="pf-alert warning">⚠ {machineError}</div>
               ) : null}
 
-              {uploadToken  ? (
+              {machineId ? (
                 <div className={`pf-status-bar ${isOnline ? "" : "offline"}`}>
                   <span className="dot" />
                   {isLocked

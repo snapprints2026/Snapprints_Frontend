@@ -28,7 +28,7 @@ function failureMessage({ status, refundStatus, refundAmount }) {
   return `${why} ${amount}is being refunded automatically.`;
 }
 
-export function usePrintJob({uploadToken, machineId, machineStatus, onJobComplete }) {
+export function usePrintJob({ machineId, machineStatus, onJobComplete }) {
   // Print options
   const [color, setColor] = useState(DEFAULT_OPTIONS.color);
   const [copies, setCopies] = useState(DEFAULT_OPTIONS.copies);
@@ -132,17 +132,15 @@ export function usePrintJob({uploadToken, machineId, machineStatus, onJobComplet
       setJobError("Machine is out of paper. Please try later.");
       return;
     }
-    if (!uploadToken  || !file) {
-      setJobError(!uploadToken
-    ? "Session expired. Please scan the QR code on the printer again."
-    : "Please select a file to continue.");
-  return;
+    if (!machineId || !file) {
+      setJobError("Please select a file to continue.");
+      return;
     }
 
     try {
       setUploading(true);
       setUploadProgress(0);
-      const data = await jobApi.uploadJob({ file, uploadToken, ...options, onProgress: setUploadProgress });
+      const data = await jobApi.uploadJob({ file, machineId, ...options, onProgress: setUploadProgress });
       setJobId(data.jobId); // move to step 2 immediately
       setJobSuccess("Job created successfully.");
       fetchSummary(data.jobId); // price loads in the background

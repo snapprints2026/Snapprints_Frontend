@@ -27,10 +27,10 @@ function putToStorage(url, file, contentType, onProgress) {
  *   3. backend checks the file and counts pages
  * → { jobId, pages }
  */
-export async function uploadJob({ file, uploadToken, color, copies, paperSize, printSide, onProgress }) {
+export async function uploadJob({ file, machineId, color, copies, paperSize, printSide, onProgress }) {
   const start = await apiRequest("/upload-url", {
     method: "POST",
-    body: { fileName: file.name, fileSize: file.size, uploadToken, color, copies, paperSize, printSide },
+    body: { fileName: file.name, fileSize: file.size, machineId, color, copies, paperSize, printSide },
   });
   await putToStorage(start.uploadUrl, file, start.contentType, onProgress);
   return apiRequest(`/jobs/${encodeURIComponent(start.jobId)}/complete-upload`, { method: "POST" });
